@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ไทยช่วยไทย พลัส — คำนวณ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --card: #161926;
+    --card2: #1e2235;
+    --accent: #f5c842;
+    --accent2: #ff6b35;
+    --state: #4ade80;
+    --self: #f87171;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8eaf0;
+    --muted: #8892a4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(245,200,66,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(255,107,53,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d0f1a;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Kanit', sans-serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 0.82rem; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* Input section */
+  .input-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 4px 4px 16px;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--accent); }
+  .currency { color: var(--accent); font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 1.1rem; margin-right: 6px; }
+  input[type=number] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--text);
+    width: 100%;
+    -moz-appearance: textfield;
+  }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  /* Quick amount buttons */
+  .quick-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .qbtn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .qbtn:hover, .qbtn:active { background: var(--accent); color: #0d0f1a; border-color: var(--accent); }
+
+  /* Result breakdown */
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .result-box {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .result-box .r-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+  .result-box .r-val {
+    font-family: 'Kanit', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+  }
+  .result-box .r-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .result-box.state .r-val { color: var(--state); }
+  .result-box.self  .r-val { color: var(--self); }
+
+  /* Visual bar */
+  .bar-wrap { margin: 16px 0 4px; }
+  .bar-label-row { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 6px; }
+  .bar-track {
+    height: 10px;
+    background: var(--card2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--state), var(--accent));
+    transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* Monthly tracker */
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { border-color: var(--self); color: var(--self); }
+
+  .monthly-bar-track {
+    height: 14px;
+    background: var(--card2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .monthly-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .monthly-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .m-stat {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .m-stat .ms-label { font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
+  .m-stat .ms-val { font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 1rem; }
+  .ms-val.used { color: var(--accent2); }
+  .ms-val.left { color: var(--state); }
+  .ms-val.paid { color: var(--self); }
+
+  /* Add to tracker button */
+  .add-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0d0f1a;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .add-btn:hover { background: #ffd84a; transform: translateY(-1px); }
+  .add-btn:active { transform: translateY(0); }
+  .add-btn:disabled { background: var(--card2); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  /* History */
+  .history-list { max-height: 220px; overflow-y: auto; }
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-track { background: transparent; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--card2);
+    border-radius: 10px;
+    margin-bottom: 6px;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hist-left { font-size: 0.78rem; }
+  .hist-time { color: var(--muted); font-size: 0.68rem; }
+  .hist-right { text-align: right; }
+  .hist-total { font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 0.95rem; color: var(--accent); }
+  .hist-detail { font-size: 0.68rem; color: var(--muted); }
+  .hist-state { color: var(--state); }
+  .hist-self  { color: var(--self); }
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 0.75rem; padding: 2px 6px;
+    border-radius: 6px; margin-left: 8px; transition: color 0.15s;
+  }
+  .del-btn:hover { color: var(--self); }
+
+  .empty-hist { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px; }
+
+  /* Warning */
+  .warn {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: var(--self);
+    margin-top: 10px;
+    display: none;
+  }
+  .warn.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="badge">🇹🇭 โครงการรัฐบาล 2569</div>
+    <h1>ไทยช่วยไทย <span>พลัส</span></h1>
+    <p class="sub">คำนวณส่วนแบ่ง 60/40 และติดตามสิทธิ์รายเดือน</p>
+  </header>
+
+  <!-- Calculator -->
+  <div class="card">
+    <div class="card-title">💰 คำนวณยอดซื้อ</div>
+
+    <label class="input-label">ยอดสินค้าที่ซื้อ</label>
+    <div class="input-row">
+      <span class="currency">฿</span>
+      <input type="number" id="amtInput" placeholder="0" min="0" oninput="calc()" />
+    </div>
+
+    <div class="quick-btns">
+      <button class="qbtn" onclick="setAmt(50)">50</button>
+      <button class="qbtn" onclick="setAmt(100)">100</button>
+      <button class="qbtn" onclick="setAmt(150)">150</button>
+      <button class="qbtn" onclick="setAmt(200)">200</button>
+      <button class="qbtn" onclick="setAmt(300)">300</button>
+      <button class="qbtn" onclick="setAmt(500)">500</button>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-label-row">
+        <span>รัฐช่วย <span id="pctState">60</span>%</span>
+        <span>เราจ่าย <span id="pctSelf">40</span>%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill" style="width:60%"></div>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-box state">
+        <div class="r-label">🟢 รัฐช่วยจ่าย</div>
+        <div class="r-val" id="stateAmt">0</div>
+        <div class="r-sub">บาท</div>
+      </div>
+      <div class="result-box self">
+        <div class="r-label">🔴 เราจ่ายเอง</div>
+        <div class="r-val" id="selfAmt">0</div>
+        <div class="r-sub">บาท</div>
+      </div>
+    </div>
+
+    <div class="warn" id="capWarn">
+      ⚠️ รัฐช่วยได้สูงสุด 200 บาท/วัน — ยอดส่วนเกินคุณต้องจ่ายเองทั้งหมด
+    </div>
+    <div class="warn" id="noRightsWarn" style="margin-top:6px">
+      ⚠️ สิทธิ์เดือนนี้หมดแล้ว! ต้องจ่ายเองเต็ม 100%
+    </div>
+
+    <button class="add-btn" id="addBtn" onclick="addToTracker()" style="margin-top:14px">
+      + บันทึกลงสิทธิ์เดือนนี้
+    </button>
+  </div>
+
+  <!-- Monthly Tracker -->
+  <div class="card">
+    <div class="tracker-header">
+      <div class="card-title" style="margin:0">📅 ติดตามสิทธิ์เดือนนี้</div>
+      <button class="reset-btn" onclick="resetMonth()">รีเซ็ตเดือนใหม่</button>
+    </div>
+
+    <div class="monthly-bar-track">
+      <div class="monthly-bar-fill" id="monthFill" style="width:0%"></div>
+    </div>
+
+    <div class="monthly-stats">
+      <div class="m-stat">
+        <div class="ms-label">ใช้สิทธิ์ไปแล้ว</div>
+        <div class="ms-val used" id="mUsed">0</div>
+        <div class="ms-label">/ 1,000 บาท</div>
+      </div>
+      <div class="m-stat">
+        <div class="ms-label">สิทธิ์คงเหลือ</div>
+        <div class="ms-val left" id="mLeft">1,000</div>
+        <div class="ms-label">บาท</div>
+      </div>
+      <div class="m-stat">
+        <div class="ms-label">เราจ่ายแล้ว</div>
+        <div class="ms-val paid" id="mPaid">0</div>
+        <div class="ms-label">บาท</div>
+      </div>
+    </div>
+
+    <div class="history-list" id="histList">
+      <div class="empty-hist">ยังไม่มีรายการ<br>ลองกรอกยอดแล้วกดบันทึก</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const MAX_MONTHLY = 1000;
+  const MAX_DAILY = 200;
+
+  let monthUsed = parseFloat(localStorage.getItem('thaiUsed') || '0');
+  let monthPaid = parseFloat(localStorage.getItem('thaiPaid') || '0');
+  let history = JSON.parse(localStorage.getItem('thaiHist') || '[]');
+
+  function save() {
+    localStorage.setItem('thaiUsed', monthUsed);
+    localStorage.setItem('thaiPaid', monthPaid);
+    localStorage.setItem('thaiHist', JSON.stringify(history));
+  }
+
+  function fmt(n) { return n.toLocaleString('th-TH', {minimumFractionDigits: 0, maximumFractionDigits: 2}); }
+
+  function calc() {
+    const raw = parseFloat(document.getElementById('amtInput').value) || 0;
+    const monthLeft = MAX_MONTHLY - monthUsed;
+    const noRights = monthLeft <= 0;
+
+    let stateHelp, selfPay;
+
+    if (noRights) {
+      stateHelp = 0;
+      selfPay = raw;
+    } else {
+      const ideal60 = raw * 0.6;
+      const cappedByDaily = Math.min(ideal60, MAX_DAILY);
+      const cappedByMonth = Math.min(cappedByDaily, monthLeft);
+      stateHelp = cappedByMonth;
+      selfPay = raw - stateHelp;
+    }
+
+    document.getElementById('stateAmt').textContent = fmt(stateHelp);
+    document.getElementById('selfAmt').textContent = fmt(selfPay);
+
+    const pct = raw > 0 ? (stateHelp / raw) * 100 : 60;
+    document.getElementById('barFill').style.width = Math.min(pct, 100) + '%';
+    document.getElementById('pctState').textContent = fmt(pct);
+    document.getElementById('pctSelf').textContent = fmt(100 - pct);
+
+    const idealFull = raw * 0.6;
+    document.getElementById('capWarn').classList.toggle('show', idealFull > MAX_DAILY && !noRights && raw > 0);
+    document.getElementById('noRightsWarn').classList.toggle('show', noRights && raw > 0);
+
+    const monthLeft2 = MAX_MONTHLY - monthUsed;
+    document.getElementById('addBtn').disabled = raw <= 0 || stateHelp <= 0;
+  }
+
+  function setAmt(n) {
+    document.getElementById('amtInput').value = n;
+    calc();
+  }
+
+  function addToTracker() {
+    const raw = parseFloat(document.getElementById('amtInput').value) || 0;
+    if (raw <= 0) return;
+
+    const monthLeft = MAX_MONTHLY - monthUsed;
+    if (monthLeft <= 0) return;
+
+    const ideal60 = raw * 0.6;
+    const cappedByDaily = Math.min(ideal60, MAX_DAILY);
+    const stateHelp = Math.min(cappedByDaily, monthLeft);
+    const selfPay = raw - stateHelp;
+
+    monthUsed += stateHelp;
+    monthPaid += selfPay;
+
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    const dateStr = now.getDate() + '/' + (now.getMonth()+1);
+
+    history.unshift({ total: raw, state: stateHelp, self: selfPay, time: timeStr, date: dateStr, id: Date.now() });
+    save();
+    updateTracker();
+
+    document.getElementById('amtInput').value = '';
+    calc();
+  }
+
+  function deleteItem(id) {
+    const item = history.find(h => h.id === id);
+    if (!item) return;
+    monthUsed -= item.state;
+    monthPaid -= item.self;
+    if (monthUsed < 0) monthUsed = 0;
+    if (monthPaid < 0) monthPaid = 0;
+    history = history.filter(h => h.id !== id);
+    save();
+    updateTracker();
+    calc();
+  }
+
+  function resetMonth() {
+    if (!confirm('รีเซ็ตสิทธิ์เดือนใหม่? ประวัติทั้งหมดจะถูกลบ')) return;
+    monthUsed = 0; monthPaid = 0; history = [];
+    save();
+    updateTracker();
+    calc();
+  }
+
+  function updateTracker() {
+    document.getElementById('mUsed').textContent = fmt(monthUsed);
+    document.getElementById('mLeft').textContent = fmt(MAX_MONTHLY - monthUsed);
+    document.getElementById('mPaid').textContent = fmt(monthPaid);
+    document.getElementById('monthFill').style.width = Math.min((monthUsed / MAX_MONTHLY) * 100, 100) + '%';
+
+    const list = document.getElementById('histList');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="empty-hist">ยังไม่มีรายการ<br>ลองกรอกยอดแล้วกดบันทึก</div>';
+      return;
+    }
+    list.innerHTML = history.map(h => `
+      <div class="hist-item">
+        <div class="hist-left">
+          <div>ซื้อ <strong style="color:var(--accent)">฿${fmt(h.total)}</strong></div>
+          <div class="hist-time">${h.date} เวลา ${h.time}</div>
+        </div>
+        <div class="hist-right">
+          <div class="hist-total">รัฐ <span class="hist-state">-${fmt(h.state)}</span> เรา <span class="hist-self">-${fmt(h.self)}</span></div>
+        </div>
+        <button class="del-btn" onclick="deleteItem(${h.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  updateTracker();
+  calc();
+</script>
+</body>
+</html>
